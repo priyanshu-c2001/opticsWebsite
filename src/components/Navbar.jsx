@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { Search, Heart, ShoppingCart, User, Menu, X, ChevronDown } from 'lucide-react';
 import { Link } from 'react-router-dom'; 
+import { useCart } from '../context/CartContext';
+import { useWishlist } from '../context/WishlistContext';
 
 const Navbar = () => {
     const [searchExpanded, setSearchExpanded] = useState(false);
@@ -10,6 +12,8 @@ const Navbar = () => {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [activeDropdown, setActiveDropdown] = useState(null);
     const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
+    const { totalItems, setSidebarOpen } = useCart();
+    const { totalItems: wishlistCount } = useWishlist();
     const [mobileActiveDropdown, setMobileActiveDropdown] = useState(null);
 
     const navLinks = [
@@ -52,9 +56,12 @@ const Navbar = () => {
                                 onMouseEnter={() => setActiveDropdown(link.label)}
                                 onMouseLeave={() => setActiveDropdown(null)}
                             >
-                                <button className="text-sm font-semibold text-white py-2 hover:text-gray-300 transition-colors whitespace-nowrap">
+                                <Link
+                                    to={`/${link.label.toLowerCase()}`}
+                                    className="text-sm font-semibold text-white py-2 hover:text-gray-300 transition-colors whitespace-nowrap"
+                                >
                                     {link.label}
-                                </button>
+                                </Link>
 
                                 {/* Desktop Dropdown Menu */}
                                 {activeDropdown === link.label && (
@@ -121,13 +128,23 @@ const Navbar = () => {
                         </button>
 
                         {/* Wishlist Icon */}
-                        <button className="text-white hover:text-gray-300 transition-colors">
+                        <Link to="/wishlist" className="relative text-white hover:text-gray-300 transition-colors">
                             <Heart className="w-5 h-5" />
-                        </button>
+                            {wishlistCount > 0 && (
+                                <span className="absolute -top-2 -right-2 bg-red-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center min-w-[18px] h-[18px] animate-in zoom-in duration-200">
+                                    {wishlistCount}
+                                </span>
+                            )}
+                        </Link>
 
                         {/* Cart Icon */}
-                        <button className="text-white hover:text-gray-300 transition-colors">
+                        <button onClick={() => setSidebarOpen(true)} className="relative text-white hover:text-gray-300 transition-colors">
                             <ShoppingCart className="w-5 h-5" />
+                            {totalItems > 0 && (
+                                <span className="absolute -top-2 -right-2 w-4.5 h-4.5 bg-red-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center min-w-[18px] h-[18px] animate-in zoom-in duration-200">
+                                    {totalItems}
+                                </span>
+                            )}
                         </button>
 
                         {/* Profile Icon with Dropdown */}
